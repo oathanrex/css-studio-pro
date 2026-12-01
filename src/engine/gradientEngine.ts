@@ -26,6 +26,7 @@ export function buildGradientCss(state: GradientState): string {
 }
 
 export function buildTailwindCss(state: GradientState): string {
+  const sortedStops = [...state.stops].sort((a, b) => a.position - b.position);
   if (state.type === 'linear' && (!state.colorSpace || state.colorSpace === 'srgb')) {
     let dir = 'to-r';
     if (state.angle >= 315 || state.angle < 45) dir = 'to-t';
@@ -33,17 +34,35 @@ export function buildTailwindCss(state: GradientState): string {
     else if (state.angle >= 135 && state.angle < 225) dir = 'to-b';
     else if (state.angle >= 225 && state.angle < 315) dir = 'to-l';
 
-    const s1 = state.stops[0]?.color || '#090a0f';
-    const s2 = state.stops[state.stops.length - 1]?.color || '#94a3b8';
+    const s1 = sortedStops[0]?.color || '#090a0f';
+    const s2 = sortedStops[sortedStops.length - 1]?.color || '#94a3b8';
     return `bg-gradient-${dir} from-[${s1}] to-[${s2}]`;
   }
   return `bg-[${buildGradientCss(state)}]`;
 }
 
+function escapeXmlAttr(val: string): string {
+  return val.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function normalizeSixCharHex(color: string): string {
+  let clean = color.replace('#', '').trim();
+  if (clean.length === 3) {
+    clean = clean.split('').map((c) => c + c).join('');
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+    return clean.toUpperCase();
+  }
+  if (/^[0-9a-fA-F]{8}$/.test(clean)) {
+    return clean.slice(0, 6).toUpperCase();
+  }
+  return '090A0F';
+}
+
 export function buildSvgGradient(state: GradientState): string {
   const sortedStops = [...state.stops].sort((a, b) => a.position - b.position);
   const stopsXml = sortedStops
-    .map((s) => `    <stop offset="${s.position}%" stop-color="${s.color}" />`)
+    .map((s) => `    <stop offset="${Math.min(100, Math.max(0, s.position))}%" stop-color="${escapeXmlAttr(s.color)}" />`)
     .join('\n');
 
   return `<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
@@ -59,12 +78,9 @@ ${stopsXml}
 export function buildFlutterCode(state: GradientState): string {
   const sortedStops = [...state.stops].sort((a, b) => a.position - b.position);
   const colors = sortedStops
-    .map((s) => {
-      const hex = s.color.replace('#', '');
-      return `Color(0xFF${hex.toUpperCase()})`;
-    })
+    .map((s) => `Color(0xFF${normalizeSixCharHex(s.color)})`)
     .join(', ');
-  const stops = sortedStops.map((s) => (s.position / 100).toFixed(2)).join(', ');
+  const stops = sortedStops.map((s) => (Math.min(100, Math.max(0, s.position)) / 100).toFixed(2)).join(', ');
 
   return `BoxDecoration(
   gradient: LinearGradient(
@@ -77,25 +93,25 @@ export function buildFlutterCode(state: GradientState): string {
 }
 
 export function buildAndroidXml(state: GradientState): string {
-  const s1 = state.stops[0]?.color || '#090a0f';
-  const s2 = state.stops[state.stops.length - 1]?.color || '#94a3b8';
+  const sortedStops = [...state.stops].sort((a, b) => a.position - b.position);
+  const s1 = `#${normalizeSixCharHex(sortedStops[0]?.color || '#090a0f')}`;
+  const s2 = `#${normalizeSixCharHex(sortedStops[sortedStops.length - 1]?.color || '#94a3b8')}`;
+  // Android shape <gradient android:angle> requires a multiple of 45
+  const androidAngle = (Math.round(state.angle / 45) * 45) % 360;
   return `<?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
   <gradient
-    android:angle="${state.angle}"
+    android:angle="${androidAngle}"
     android:startColor="${s1}"
     android:endColor="${s2}"
     android:type="linear" />
 </shape>`;
 }
 
-// Convert Hex to RGB
+// Convert Hex to RGB safely
 function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  let clean = hex.replace('#', '');
-  if (clean.length === 3) {
-    clean = clean.split('').map((c) => c + c).join('');
-  }
-  const num = parseInt(clean, 16);
+  const six = normalizeSixCharHex(hex);
+  const num = parseInt(six, 16);
   return {
     r: (num >> 16) & 255,
     g: (num >> 8) & 255,

@@ -69,6 +69,7 @@ export function ImageExtractStudio({ onApplyToGradient }: ImageExtractStudioProp
 
   const [activeDragTarget, setActiveDragTarget] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -76,12 +77,22 @@ export function ImageExtractStudio({ onApplyToGradient }: ImageExtractStudioProp
 
   // Load and sample image whenever source changes
   useEffect(() => {
+    let cancelled = false;
+    setLoadError(null);
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.src = activeImageSrc;
     img.onload = () => {
+      if (cancelled) return;
       imgRef.current = img;
-      runExtraction(img, selectedMood);
+      runExtraction(img, selectedMood, stopsCount);
+    };
+    img.onerror = () => {
+      if (cancelled) return;
+      setLoadError('Could not load remote image (offline or CORS blocked). Upload a local image to extract colors.');
+    };
+    img.src = activeImageSrc;
+    return () => {
+      cancelled = true;
     };
   }, [activeImageSrc]);
 
@@ -89,31 +100,36 @@ export function ImageExtractStudio({ onApplyToGradient }: ImageExtractStudioProp
   const handleMoodChange = (mood: MoodFilter) => {
     setSelectedMood(mood);
     if (imgRef.current) {
-      runExtraction(imgRef.current, mood);
+      runExtraction(imgRef.current, mood, stopsCount);
     }
   };
 
-  const runExtraction = (img: HTMLImageElement, mood: MoodFilter) => {
-    // 1. Extract K-Means palette pins
-    const extractedPins = extractPaletteKMeans(img, 5, mood);
-    setPins(extractedPins);
+  const runExtraction = (img: HTMLImageElement, mood: MoodFilter, targetStopsCount = stopsCount) => {
+    try {
+      // 1. Extract K-Means palette pins
+      const extractedPins = extractPaletteKMeans(img, 5, mood);
+      setPins(extractedPins);
 
-    // 2. Draw on offscreen canvas for vector gradient extraction
-    const canvas = canvasRef.current || document.createElement('canvas');
-    canvas.width = img.naturalWidth || img.width || 600;
-    canvas.height = img.naturalHeight || img.height || 400;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const stops = extractGradientFromVector(
-        ctx,
-        { x: (vectorP1.x / 100) * canvas.width, y: (vectorP1.y / 100) * canvas.height },
-        { x: (vectorP2.x / 100) * canvas.width, y: (vectorP2.y / 100) * canvas.height },
-        stopsCount,
-        canvas.width,
-        canvas.height
-      );
-      setGradientStops(stops);
+      // 2. Draw on offscreen canvas for vector gradient extraction
+      const canvas = canvasRef.current || document.createElement('canvas');
+      canvas.width = img.naturalWidth || img.width || 600;
+      canvas.height = img.naturalHeight || img.height || 400;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const stops = extractGradientFromVector(
+          ctx,
+          { x: (vectorP1.x / 100) * canvas.width, y: (vectorP1.y / 100) * canvas.height },
+          { x: (vectorP2.x / 100) * canvas.width, y: (vectorP2.y / 100) * canvas.height },
+          targetStopsCount,
+          canvas.width,
+          canvas.height
+        );
+        setGradientStops(stops);
+      }
+      setLoadError(null);
+    } catch {
+      setLoadError('Browser blocked pixel reading due to image CORS policy. Upload a local file instead.');
     }
   };
 
@@ -312,7 +328,7 @@ export function ImageExtractStudio({ onApplyToGradient }: ImageExtractStudioProp
                 type="button"
                 onClick={() => {
                   setStopsCount(count);
-                  if (imgRef.current) runExtraction(imgRef.current, selectedMood);
+                  if (imgRef.current) runExtraction(imgRef.current, selectedMood, count);
                 }}
                 className={`rounded px-2 py-0.5 text-[10px] font-mono transition-all cursor-pointer ${
                   stopsCount === count
@@ -341,6 +357,11 @@ export function ImageExtractStudio({ onApplyToGradient }: ImageExtractStudioProp
           alt="Color Extraction Source"
           className="h-full w-full object-cover pointer-events-none"
         />
+        {loadError && (
+          <div className="absolute inset-x-4 bottom-4 z-20 rounded-xl border border-amber-500/40 bg-zinc-950/90 px-4 py-2.5 text-xs text-amber-300 backdrop-blur-md">
+            {loadError}
+          </div>
+        )}
 
         {/* Offscreen sampling canvas */}
         <canvas ref={canvasRef} className="hidden" />

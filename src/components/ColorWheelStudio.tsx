@@ -144,7 +144,7 @@ export function ColorWheelStudio({ onApplyToGradient }: ColorWheelStudioProps) {
     let payload = '';
     if (format === 'css') {
       payload = `:root {\n${swatches
-        .map((s, idx) => `  --color-${idx + 1}: ${s.hex}; /* OKLCH: lch(${s.oklch.l} ${s.oklch.c} ${s.oklch.h}) */`)
+        .map((s, idx) => `  --color-${idx + 1}: ${s.hex}; /* OKLCH: oklch(${s.oklch.l} ${s.oklch.c} ${s.oklch.h}) */`)
         .join('\n')}\n}`;
     } else if (format === 'tailwind') {
       payload = `module.exports = {\n  theme: {\n    extend: {\n      colors: {\n${swatches

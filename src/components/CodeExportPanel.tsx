@@ -1,11 +1,6 @@
-import { Check, Code2, Copy, FileCode } from 'lucide-react';
+import { Check, Code2, Copy } from 'lucide-react';
 import React, { useState } from 'react';
-import {
-  buildAndroidXml,
-  buildFlutterCode,
-  buildSvgGradient,
-  buildTailwindCss,
-} from '../engine/gradientEngine';
+import { buildCodeSnippets } from '../engine/codeExportEngine';
 import type {
   ButtonState,
   GlassmorphismState,
@@ -42,96 +37,18 @@ export function CodeExportPanel({
   >('css');
   const [copied, setCopied] = useState(false);
 
-  // Generate CSS based on mode
-  let rawCss = `background: ${gradientCss};`;
-  let tailwindCode = buildTailwindCss(gradient);
-  let reactStyleCode = `style={{ background: '${gradientCss}' }}`;
-  let svgCode = buildSvgGradient(gradient);
-  let flutterCode = buildFlutterCode(gradient);
-  let androidCode = buildAndroidXml(gradient);
+  const activeCodeMap = buildCodeSnippets({
+    mode,
+    gradient,
+    gradientCss,
+    glass,
+    neu,
+    shadows,
+    btn,
+    textGrad,
+  });
 
-  if (mode === 'glassmorphism') {
-    rawCss = `background: rgba(255, 255, 255, ${glass.opacity / 100});
-backdrop-filter: blur(${glass.blur}px);
--webkit-backdrop-filter: blur(${glass.blur}px);
-border: ${glass.borderWidth}px solid ${glass.borderColor};
-border-radius: ${glass.borderRadius}px;
-${glass.hasShadow ? 'box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);' : ''}`;
-
-    tailwindCode = `backdrop-blur-[${glass.blur}px] bg-white/${glass.opacity} border border-white/20 rounded-[${glass.borderRadius}px] shadow-lg`;
-    reactStyleCode = `style={{
-  backgroundColor: 'rgba(255, 255, 255, ${glass.opacity / 100})',
-  backdropFilter: 'blur(${glass.blur}px)',
-  WebkitBackdropFilter: 'blur(${glass.blur}px)',
-  borderRadius: '${glass.borderRadius}px'
-}}`;
-  } else if (mode === 'neumorphism') {
-    const neuOffset = neu.distance;
-    const neuBlur = neu.blur;
-    const shadowVal =
-      neu.shape === 'pressed'
-        ? `inset ${neuOffset}px ${neuOffset}px ${neuBlur}px rgba(0,0,0,0.6), inset -${neuOffset}px -${neuOffset}px ${neuBlur}px rgba(255,255,255,0.06)`
-        : `${neuOffset}px ${neuOffset}px ${neuBlur}px rgba(0,0,0,0.6), -${neuOffset}px -${neuOffset}px ${neuBlur}px rgba(255,255,255,0.05)`;
-
-    rawCss = `background: ${neu.baseColor};
-border-radius: ${neu.radius}px;
-box-shadow: ${shadowVal};`;
-    tailwindCode = `bg-[${neu.baseColor}] rounded-[${neu.radius}px] shadow-[${shadowVal.replace(/\s+/g, '_')}]`;
-    reactStyleCode = `style={{
-  background: '${neu.baseColor}',
-  borderRadius: '${neu.radius}px',
-  boxShadow: '${shadowVal}'
-}}`;
-  } else if (mode === 'shadow') {
-    const shadowStr = shadows
-      .map((s) => `${s.inset ? 'inset ' : ''}${s.x}px ${s.y}px ${s.blur}px ${s.spread}px ${s.color}`)
-      .join(', ');
-    rawCss = `box-shadow: ${shadowStr};`;
-    tailwindCode = `shadow-[${shadowStr.replace(/\s+/g, '_')}]`;
-    reactStyleCode = `style={{ boxShadow: '${shadowStr}' }}`;
-  } else if (mode === 'button') {
-    rawCss = `background: linear-gradient(${btn.gradientAngle}deg, ${btn.colorStart}, ${btn.colorEnd});
-color: ${btn.textColor};
-padding: ${btn.paddingY}px ${btn.paddingX}px;
-border-radius: ${btn.borderRadius}px;
-font-size: ${btn.fontSize}px;
-border: 1px solid rgba(255, 255, 255, 0.15);
-cursor: pointer;
-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);`;
-    tailwindCode = `bg-gradient-to-r from-[${btn.colorStart}] to-[${btn.colorEnd}] text-white px-[${btn.paddingX}px] py-[${btn.paddingY}px] rounded-[${btn.borderRadius}px] font-semibold transition-all hover:scale-105`;
-    reactStyleCode = `style={{
-  background: 'linear-gradient(${btn.gradientAngle}deg, ${btn.colorStart}, ${btn.colorEnd})',
-  color: '${btn.textColor}',
-  padding: '${btn.paddingY}px ${btn.paddingX}px',
-  borderRadius: '${btn.borderRadius}px'
-}}`;
-  } else if (mode === 'text') {
-    rawCss = `background-image: linear-gradient(${textGrad.angle}deg, ${textGrad.colorStart}, ${textGrad.colorMiddle}, ${textGrad.colorEnd});
--webkit-background-clip: text;
--webkit-text-fill-color: transparent;
-font-size: ${textGrad.fontSize}px;
-font-weight: ${textGrad.fontWeight};`;
-    tailwindCode = `bg-gradient-to-r from-[${textGrad.colorStart}] via-[${textGrad.colorMiddle}] to-[${textGrad.colorEnd}] bg-clip-text text-transparent text-[${textGrad.fontSize}px] font-black`;
-    reactStyleCode = `style={{
-  backgroundImage: 'linear-gradient(${textGrad.angle}deg, ${textGrad.colorStart}, ${textGrad.colorMiddle}, ${textGrad.colorEnd})',
-  WebkitBackgroundClip: 'text',
-  WebkitTextFillColor: 'transparent',
-  fontSize: '${textGrad.fontSize}px',
-  fontWeight: ${textGrad.fontWeight}
-}}`;
-  }
-
-  // Active code string
-  const activeCodeMap: Record<string, string> = {
-    css: rawCss,
-    tailwind: tailwindCode,
-    react: reactStyleCode,
-    svg: svgCode,
-    flutter: flutterCode,
-    android: androidCode,
-  };
-
-  const activeSnippet = activeCodeMap[activeFormat] || rawCss;
+  const activeSnippet = activeCodeMap[activeFormat] || activeCodeMap.css;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(activeSnippet).then(() => {

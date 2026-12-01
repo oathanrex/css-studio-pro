@@ -62,9 +62,9 @@ export function ProBundleModal({ isOpen, onClose }: ProBundleModalProps) {
   };
 
   const sampleSnippet = `@theme {
-  --color-gradient-titanium-saas: linear-gradient(in oklch 135deg, #090a0f 0%, #1a202c 40%, #334155 75%, #94a3b8 100%);
-  --color-gradient-luxury-gold: linear-gradient(in oklch 135deg, #1c1917 0%, #78350f 33%, #b45309 66%, #fef3c7 100%);
-  --color-gradient-nordic-aurora: linear-gradient(in oklch 135deg, #022c22 0%, #064e3b 33%, #059669 66%, #6ee7b7 100%);
+  --background-image-titanium-saas: linear-gradient(in oklch, 135deg, #090a0f 0%, #1a202c 40%, #334155 75%, #94a3b8 100%);
+  --background-image-luxury-gold: linear-gradient(in oklch, 135deg, #1c1917 0%, #78350f 33%, #b45309 66%, #fef3c7 100%);
+  --background-image-nordic-aurora: linear-gradient(in oklch, 135deg, #022c22 0%, #064e3b 33%, #059669 66%, #6ee7b7 100%);
 }`;
 
   const handleCopySnippet = () => {

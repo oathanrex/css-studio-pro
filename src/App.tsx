@@ -16,6 +16,7 @@ import { SeoEducationalContent } from './components/SeoEducationalContent';
 import { ShadowControls } from './components/ShadowControls';
 import { TextGradientControls } from './components/TextGradientControls';
 import { TrendingPalettesGrid } from './components/TrendingPalettesGrid';
+import { buildCodeSnippets } from './engine/codeExportEngine';
 import { buildGradientCss, generateRandomGradient } from './engine/gradientEngine';
 import { exportGradientToPng } from './engine/pngExporter';
 import type {
@@ -33,20 +34,45 @@ export default function App() {
   const [activeMode, setActiveMode] = useState<ToolMode>('gradient');
   const [copied, setCopied] = useState(false);
   const [isProModalOpen, setIsProModalOpen] = useState(false);
+  const [inspectedPalette, setInspectedPalette] = useState<string[] | null>(null);
 
-  // Top 1% Architectural Signature Gradient (Liquid Titanium & Obsidian)
-  const [gradient, setGradient] = useState<GradientState>({
-    type: 'linear',
-    angle: 135,
-    radialShape: 'circle',
-    radialPosition: 'center',
-    colorSpace: 'oklch',
-    stops: [
-      { id: '1', color: '#090a0f', position: 0 },
-      { id: '2', color: '#1a202c', position: 40 },
-      { id: '3', color: '#334155', position: 75 },
-      { id: '4', color: '#94a3b8', position: 100 },
-    ],
+  // Top 1% Architectural Signature Gradient (Liquid Titanium & Obsidian) — also supports ?palette= or ?c1=&c2= deep links
+  const [gradient, setGradient] = useState<GradientState>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const paletteParam = params.get('palette');
+    const c1 = params.get('c1');
+    const c2 = params.get('c2');
+    const rawColors = paletteParam
+      ? paletteParam.split(',').map((s) => s.trim()).filter(Boolean)
+      : c1 && c2
+      ? [c1.trim(), c2.trim()]
+      : [];
+    const hexStops = rawColors
+      .map((c) => (c.startsWith('#') ? c : `#${c}`))
+      .filter((c) => /^#[0-9a-fA-F]{3,8}$/.test(c));
+
+    const stops =
+      hexStops.length >= 2
+        ? hexStops.map((color, idx) => ({
+            id: String(idx + 1),
+            color,
+            position: Math.round((idx / (hexStops.length - 1)) * 100),
+          }))
+        : [
+            { id: '1', color: '#090a0f', position: 0 },
+            { id: '2', color: '#1a202c', position: 40 },
+            { id: '3', color: '#334155', position: 75 },
+            { id: '4', color: '#94a3b8', position: 100 },
+          ];
+
+    return {
+      type: 'linear',
+      angle: 135,
+      radialShape: 'circle',
+      radialPosition: 'center',
+      colorSpace: 'oklch',
+      stops,
+    };
   });
 
   // Glassmorphism Optics State
@@ -110,19 +136,18 @@ export default function App() {
   };
 
   const handleCopyCss = () => {
-    let copyPayload = `background: ${gradientCss};`;
-    if (activeMode === 'glassmorphism') {
-      copyPayload = `background: rgba(255, 255, 255, ${glass.opacity / 100});\nbackdrop-filter: blur(${glass.blur}px);\n-webkit-backdrop-filter: blur(${glass.blur}px);\nborder: ${glass.borderWidth}px solid ${glass.borderColor};\nborder-radius: ${glass.borderRadius}px;\nbox-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);`;
-    } else if (activeMode === 'shadow') {
-      const sStr = shadows.map((s) => `${s.inset ? 'inset ' : ''}${s.x}px ${s.y}px ${s.blur}px ${s.spread}px ${s.color}`).join(', ');
-      copyPayload = `box-shadow: ${sStr};`;
-    } else if (activeMode === 'button') {
-      copyPayload = `background: linear-gradient(${btn.gradientAngle}deg, ${btn.colorStart}, ${btn.colorEnd});\ncolor: ${btn.textColor};\nborder-radius: ${btn.borderRadius}px;\npadding: ${btn.paddingY}px ${btn.paddingX}px;`;
-    } else if (activeMode === 'text') {
-      copyPayload = `background: linear-gradient(${textGrad.angle}deg, ${textGrad.colorStart}, ${textGrad.colorMiddle}, ${textGrad.colorEnd});\n-webkit-background-clip: text;\n-webkit-text-fill-color: transparent;`;
-    }
+    const snippets = buildCodeSnippets({
+      mode: activeMode,
+      gradient,
+      gradientCss,
+      glass,
+      neu,
+      shadows,
+      btn,
+      textGrad,
+    });
 
-    navigator.clipboard.writeText(copyPayload).then(() => {
+    navigator.clipboard.writeText(snippets.css).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
@@ -165,6 +190,7 @@ export default function App() {
 
   const handleInspectContrast = (hexColors: string[]) => {
     if (!hexColors || hexColors.length === 0) return;
+    setInspectedPalette([...hexColors]);
     setActiveMode('accessibility');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -192,7 +218,10 @@ export default function App() {
         )}
 
         {activeMode === 'accessibility' && (
-          <AccessibilityStudio currentPalette={currentPalette} />
+          <AccessibilityStudio
+            currentPalette={inspectedPalette || currentPalette}
+            inspectedPalette={inspectedPalette}
+          />
         )}
 
         {/* Standard Split Workspace: Live Canvas & Controls (for gradients, glass, neu, shadows, buttons, text, palettes) */}

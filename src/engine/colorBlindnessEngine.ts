@@ -128,7 +128,7 @@ export function auditContrast(fgHex: string, bgHex: string): ContrastAudit {
   };
 }
 
-// Auto-Fix Contrast: adjust background lightness to pass AAA (7.0:1) or AA (4.5:1)
+// Auto-Fix Contrast: adjust background lightness outward from current lightness to find closest match
 export function autoFixContrast(
   fgHex: string,
   bgHex: string,
@@ -136,29 +136,29 @@ export function autoFixContrast(
 ): string {
   const fgRgb = hexToRgb(fgHex);
   const bgRgb = hexToRgb(bgHex);
+  if (calculateContrastRatio(fgRgb, bgRgb) >= targetRatio) {
+    return rgbToHex(bgRgb).toUpperCase();
+  }
+
   const fgLum = getRelativeLuminance(fgRgb);
   const bgHsl = rgbToHsl(bgRgb);
+  const preferDarker = fgLum > 0.4;
 
-  // If text is bright, push background darker; if text is dark, push background brighter
-  const shouldDarken = fgLum > 0.4;
-  let bestHex = bgHex;
-  let bestDiff = Infinity;
+  for (let delta = 1; delta <= 100; delta++) {
+    const candidates = preferDarker
+      ? [bgHsl.l - delta, bgHsl.l + delta]
+      : [bgHsl.l + delta, bgHsl.l - delta];
 
-  for (let l = 0; l <= 100; l++) {
-    const candidateRgb = hslToRgb({ h: bgHsl.h, s: bgHsl.s, l });
-    const ratio = calculateContrastRatio(fgRgb, candidateRgb);
-    if (ratio >= targetRatio) {
-      const diff = Math.abs(l - bgHsl.l);
-      if (diff < bestDiff) {
-        bestDiff = diff;
-        bestHex = rgbToHex(candidateRgb);
-        if (shouldDarken && l < bgHsl.l) break;
-        if (!shouldDarken && l > bgHsl.l) break;
+    for (const l of candidates) {
+      if (l < 0 || l > 100) continue;
+      const candidateRgb = hslToRgb({ h: bgHsl.h, s: bgHsl.s, l });
+      if (calculateContrastRatio(fgRgb, candidateRgb) >= targetRatio) {
+        return rgbToHex(candidateRgb).toUpperCase();
       }
     }
   }
 
-  return bestHex;
+  return preferDarker ? '#000000' : '#FFFFFF';
 }
 
 // Detect accessibility color collisions between swatches

@@ -14,7 +14,7 @@ import {
   Wand2,
   XCircle,
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   auditContrast,
   autoFixContrast,
@@ -27,17 +27,25 @@ import { hexToRgb, hslToRgb, rgbToHex, rgbToHsl } from '../engine/harmonyEngine'
 
 interface AccessibilityStudioProps {
   currentPalette: string[];
+  inspectedPalette?: string[] | null;
 }
 
 type SubTab = 'summary' | 'suggestions' | 'set-ratio';
 
-export function AccessibilityStudio({ currentPalette }: AccessibilityStudioProps) {
-  // Contrast Testing State (Adobe default: #FFE8F0 on #4B0090 or high contrast)
+export function AccessibilityStudio({ currentPalette, inspectedPalette }: AccessibilityStudioProps) {
+  // Contrast Testing State (Adobe default: #FFE8F0 on #4B0090 or inspected palette)
   const [fgColor, setFgColor] = useState<string>('#FFE8F0');
   const [bgColor, setBgColor] = useState<string>('#4B0090');
   const [activeSubTab, setActiveSubTab] = useState<SubTab>('summary');
   const [showEntirePalette, setShowEntirePalette] = useState(false);
   const [targetRatio, setTargetRatio] = useState<number>(7.0);
+
+  useEffect(() => {
+    if (inspectedPalette && inspectedPalette.length >= 2) {
+      setBgColor(inspectedPalette[0].toUpperCase());
+      setFgColor(inspectedPalette[inspectedPalette.length - 1].toUpperCase());
+    }
+  }, [inspectedPalette]);
 
   // Active deficiency for simulated viewer
   const [activeVision, setActiveVision] = useState<VisionDeficiency>('deuteranopia');
