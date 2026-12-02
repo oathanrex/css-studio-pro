@@ -318,7 +318,7 @@ export function LiveCanvas({
         {/* Mode 6: Typography / Text Gradient */}
         {mode === 'text' && (
           <div className="flex h-full min-h-[300px] w-full items-center justify-center p-8 text-center">
-            <h1
+            <p
               className="transition-all tracking-tight"
               style={{
                 backgroundImage: `linear-gradient(${textGrad.angle}deg, ${textGrad.colorStart}, ${textGrad.colorMiddle}, ${textGrad.colorEnd})`,
@@ -330,7 +330,7 @@ export function LiveCanvas({
               }}
             >
               {textGrad.text}
-            </h1>
+            </p>
           </div>
         )}
       </div>

@@ -57,14 +57,14 @@ export function Navbar({
                   PRO
                 </span>
               </div>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-normal hidden sm:block">
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-normal hidden 2xl:block">
                 Visual Design Workstation by <span className="text-zinc-800 dark:text-zinc-200 font-medium">Oathan Rex</span>
               </p>
             </div>
           </div>
 
-          {/* Desktop Only: High-Precision Fluid Segmented Navigation Tabs (Hidden on mobile/tablet < xl) */}
-          <nav className="hidden xl:flex items-center gap-1 rounded-full border border-zinc-200/90 dark:border-white/[0.08] bg-zinc-100/90 dark:bg-zinc-950/80 p-1 shadow-inner shrink-0">
+          {/* Desktop Only: High-Precision Fluid Segmented Navigation Tabs (Fits cleanly inside xl 1280px-1440px viewports) */}
+          <nav className="hidden xl:flex items-center gap-0.5 rounded-full border border-zinc-200/90 dark:border-white/[0.08] bg-zinc-100/90 dark:bg-zinc-950/80 p-1 shadow-inner min-w-0 overflow-x-auto">
             {WORKSPACE_TOOLS.map((t) => {
               const Icon = t.icon;
               const isActive = activeMode === t.id;
@@ -73,7 +73,7 @@ export function Navbar({
                   key={t.id}
                   type="button"
                   onClick={() => onSelectMode(t.id)}
-                  className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
+                  className={`flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                     isActive
                       ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-xs border border-zinc-200/80 dark:border-white/10 font-semibold'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-900/50 border border-transparent'
@@ -97,13 +97,13 @@ export function Navbar({
             >
               <Sparkles className="h-3.5 w-3.5 text-amber-500 animate-pulse" />
               <span>Pro Bundle</span>
-              <span className="rounded-full bg-amber-500 text-black font-bold text-[9px] px-1.5 py-0.2">500+</span>
+              <span className="hidden sm:inline-block rounded-full bg-amber-500 text-black font-bold text-[9px] px-1.5 py-0.2">500+</span>
             </button>
 
             {/* Architectural Guide / Docs Anchor */}
             <a
               href="#educational-guide"
-              className="hidden md:flex items-center gap-1.5 rounded-full border border-zinc-200/90 dark:border-white/10 bg-zinc-100/90 dark:bg-zinc-900/90 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:bg-zinc-200/80 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-xs"
+              className="hidden 2xl:flex items-center gap-1.5 rounded-full border border-zinc-200/90 dark:border-white/10 bg-zinc-100/90 dark:bg-zinc-900/90 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:bg-zinc-200/80 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-xs"
               title="Architectural Guide &amp; Color Science Documentation"
             >
               <BookOpen className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
@@ -141,7 +141,7 @@ export function Navbar({
             <button
               type="button"
               onClick={onCopyCss}
-              className={`hidden xl:flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold shadow-xs transition-all cursor-pointer ${
+              className={`hidden xl:flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shadow-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 copied
                   ? 'bg-emerald-600 text-white'
                   : 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:bg-black dark:hover:bg-white'

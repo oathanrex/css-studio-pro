@@ -44,7 +44,7 @@ export function Footer() {
               100% client-side computing, zero tracking scripts, and zero advertising.
             </p>
 
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
                 href="https://oathanrex.github.io/"
                 target="_blank"

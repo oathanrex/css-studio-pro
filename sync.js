@@ -29,7 +29,7 @@ if (fs.existsSync(distAssets)) {
 }
 
 // 3. Ensure SEO and meta files exist in root and dist
-const staticFiles = ['favicon.svg', 'robots.txt', 'sitemap.xml'];
+const staticFiles = ['favicon.svg', 'robots.txt', 'sitemap.xml', 'og-image.png'];
 for (const file of staticFiles) {
   const pubPath = path.join(rootDir, 'public', file);
   if (fs.existsSync(pubPath)) {

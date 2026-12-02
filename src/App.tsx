@@ -196,7 +196,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-[#08090d] text-zinc-900 dark:text-zinc-100 transition-colors duration-200">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-slate-50 dark:bg-[#08090d] text-zinc-900 dark:text-zinc-100 transition-colors duration-200">
       <Navbar
         activeMode={activeMode}
         onSelectMode={setActiveMode}
@@ -208,6 +208,14 @@ export default function App() {
       />
 
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 p-4 sm:p-6 lg:p-8 pb-28 xl:pb-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200/80 dark:border-white/[0.06] pb-3">
+          <h1 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+            CSS Color Wheel Harmonies, OKLCH Gradients &amp; WCAG Contrast Studio
+          </h1>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            100% browser-native CSS workstation · Export CSS, Tailwind v4, SVG &amp; Flutter
+          </p>
+        </div>
         {/* Full-Width Flagship Suite Views */}
         {activeMode === 'color-wheel' && (
           <ColorWheelStudio onApplyToGradient={handleApplyColorsToGradient} />
