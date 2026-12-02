@@ -1,10 +1,24 @@
 import { ChevronDown, HelpCircle, Sparkles } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import type { ToolMode } from '../types';
 
 export interface FaqItem {
   question: string;
   answer: string;
   category: 'Color Theory' | 'CSS Physics' | 'Accessibility' | 'Engineering & Privacy';
+}
+
+function defaultFaqCategory(mode: ToolMode): string {
+  if (mode === 'glassmorphism' || mode === 'neumorphism' || mode === 'shadow' || mode === 'button') {
+    return 'CSS Physics';
+  }
+  if (mode === 'accessibility') {
+    return 'Accessibility';
+  }
+  if (mode === 'image-extract') {
+    return 'Engineering & Privacy';
+  }
+  return 'All';
 }
 
 const FAQS: FaqItem[] = [
@@ -64,15 +78,20 @@ const FAQS: FaqItem[] = [
   },
   {
     category: 'Engineering & Privacy',
-    question: 'Is CSS Studio Pro free, open-source, and privacy-respecting?',
+    question: 'Is CSS Studio Pro free and privacy-respecting?',
     answer:
-      'CSS Studio Pro is 100% free, MIT licensed, open-source, and contains zero tracking scripts, zero advertising cookies, and zero server-side telemetry. All operations execute strictly client-side within the user browser, making it safe for enterprise, proprietary, and personal development.',
+      'CSS Studio Pro is 100% free and contains zero tracking scripts, zero advertising cookies, and zero server-side telemetry. All operations execute strictly client-side within the user browser, making it safe for enterprise, proprietary, and personal development.',
   },
 ];
 
-export function FaqSection() {
+export function FaqSection({ activeMode = 'gradient' }: { activeMode?: ToolMode }) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>(() => defaultFaqCategory(activeMode));
+
+  useEffect(() => {
+    setSelectedCategory(defaultFaqCategory(activeMode));
+    setOpenIndex(0);
+  }, [activeMode]);
 
   const categories = ['All', 'Color Theory', 'CSS Physics', 'Accessibility', 'Engineering & Privacy'];
 

@@ -16,10 +16,70 @@ import {
   User,
   Zap,
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import type { ToolMode } from '../types';
 
-export function SeoEducationalContent() {
-  const [activeTab, setActiveTab] = useState<'oklch' | 'harmonies' | 'canvas' | 'optics' | 'accessibility' | 'about'>('oklch');
+type GuideTab = 'oklch' | 'harmonies' | 'canvas' | 'optics' | 'accessibility' | 'about';
+
+function modeToGuideTab(mode: ToolMode): GuideTab {
+  switch (mode) {
+    case 'color-wheel':
+      return 'harmonies';
+    case 'image-extract':
+      return 'canvas';
+    case 'glassmorphism':
+    case 'neumorphism':
+    case 'shadow':
+    case 'button':
+      return 'optics';
+    case 'accessibility':
+      return 'accessibility';
+    default:
+      return 'oklch';
+  }
+}
+
+const GUIDE_TITLES: Record<GuideTab, { heading: string; intro: string }> = {
+  oklch: {
+    heading: 'OKLCH Gradients & Perceptual Color Science Guide',
+    intro:
+      'How OKLCH eliminates sRGB muddy dead zones across multi-stop CSS linear, radial, and conic gradients with automatic fallbacks.',
+  },
+  harmonies: {
+    heading: 'Geometric Color Harmonies & Color Wheel Math',
+    intro:
+      'Learn how Complementary, Triadic, Split-Complementary, Analogous, Tetradic, and OKLCH Hue-Step rules construct balanced UI palettes.',
+  },
+  canvas: {
+    heading: 'Client-Side HTML5 Canvas Image Sampling & Quantization',
+    intro:
+      'How browser Uint8ClampedArray pixel sampling and perceptual distance clustering turn photos into CSS gradients locally with zero uploads.',
+  },
+  optics: {
+    heading: 'Glassmorphism Optics, Soft UI Neumorphism & Multi-Layer Shadows',
+    intro:
+      'Technical reference for 60fps backdrop-filter layer isolation, umbra/penumbra shadow physics, and tactile hover shine dynamics.',
+  },
+  accessibility: {
+    heading: 'WCAG 2.1 AA/AAA Relative Luminance & Vision Deficiency Matrices',
+    intro:
+      'Exact contrast ratio formulas and 3x3 linear RGB transformation matrices used to validate Protanopia, Deuteranopia, and Tritanopia.',
+  },
+  about: {
+    heading: 'Browser-Native CSS Engineering & Zero-Telemetry Architecture',
+    intro:
+      'Built by Oathan Rex for strict client-side execution, zero tracking, and sub-millisecond design token export.',
+  },
+};
+
+export function SeoEducationalContent({ activeMode = 'gradient' }: { activeMode?: ToolMode }) {
+  const [activeTab, setActiveTab] = useState<GuideTab>(() => modeToGuideTab(activeMode));
+
+  useEffect(() => {
+    setActiveTab(modeToGuideTab(activeMode));
+  }, [activeMode]);
+
+  const activeHeading = GUIDE_TITLES[activeTab];
 
   return (
     <section id="educational-guide" className="space-y-8 rounded-3xl border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-zinc-950/80 p-6 sm:p-8 md:p-10 shadow-lg dark:shadow-xl text-zinc-700 dark:text-zinc-300 transition-colors duration-200">
@@ -35,12 +95,10 @@ export function SeoEducationalContent() {
           </span>
         </div>
         <h2 className="mt-3 text-2xl font-bold text-zinc-900 dark:text-white sm:text-3xl tracking-tight">
-          Modern Color Science, Algorithmic Harmonies &amp; Sub-Pixel CSS Optics
+          {activeHeading.heading}
         </h2>
         <p className="mt-2 text-xs sm:text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 max-w-4xl">
-          An in-depth technical manual for frontend architects, design system engineers, and UI developers.
-          Learn how perceptual color spaces, client-side canvas quantization, hardware-accelerated compositor layers,
-          and mathematical contrast ratios elevate production web experiences.
+          {activeHeading.intro}
         </p>
 
         {/* Navigation Tabs */}

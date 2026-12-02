@@ -428,11 +428,11 @@ export default function App({ initialPath }: AppProps = {}) {
           />
         )}
 
-        {/* Technical Architectural Knowledge Base */}
-        <SeoEducationalContent />
+        {/* Technical Architectural Knowledge Base (route-specialized SSR content) */}
+        <SeoEducationalContent activeMode={activeMode} />
 
         {/* FAQ Accordion Section */}
-        <FaqSection />
+        <FaqSection activeMode={activeMode} />
       </main>
 
       <Footer
