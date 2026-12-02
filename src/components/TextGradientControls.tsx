@@ -1,5 +1,6 @@
 import React from 'react';
 import type { TextGradientState } from '../types';
+import { CircularColorPicker } from './CircularColorPicker';
 
 interface TextGradientControlsProps {
   state: TextGradientState;
@@ -37,11 +38,11 @@ export function TextGradientControls({ state, onChange }: TextGradientControlsPr
           <div>
             <span className="text-[9px] font-mono text-zinc-600 dark:text-zinc-400 uppercase">Start</span>
             <div className="mt-1 flex items-center gap-1.5">
-              <input
-                type="color"
+              <CircularColorPicker
+                size="sm"
                 value={state.colorStart}
-                onChange={(e) => onChange({ ...state, colorStart: e.target.value })}
-                className="h-6 w-6 rounded-full cursor-pointer border-0 bg-transparent p-0"
+                onChange={(val) => onChange({ ...state, colorStart: val })}
+                ariaLabel="Text gradient start color"
               />
               <span className="font-mono text-[10px] text-zinc-800 dark:text-zinc-300 font-semibold">{state.colorStart}</span>
             </div>
@@ -50,11 +51,11 @@ export function TextGradientControls({ state, onChange }: TextGradientControlsPr
           <div>
             <span className="text-[9px] font-mono text-zinc-600 dark:text-zinc-400 uppercase">Mid</span>
             <div className="mt-1 flex items-center gap-1.5">
-              <input
-                type="color"
+              <CircularColorPicker
+                size="sm"
                 value={state.colorMiddle}
-                onChange={(e) => onChange({ ...state, colorMiddle: e.target.value })}
-                className="h-6 w-6 rounded-full cursor-pointer border-0 bg-transparent p-0"
+                onChange={(val) => onChange({ ...state, colorMiddle: val })}
+                ariaLabel="Text gradient middle color"
               />
               <span className="font-mono text-[10px] text-zinc-800 dark:text-zinc-300 font-semibold">{state.colorMiddle}</span>
             </div>
@@ -63,11 +64,11 @@ export function TextGradientControls({ state, onChange }: TextGradientControlsPr
           <div>
             <span className="text-[9px] font-mono text-zinc-600 dark:text-zinc-400 uppercase">End</span>
             <div className="mt-1 flex items-center gap-1.5">
-              <input
-                type="color"
+              <CircularColorPicker
+                size="sm"
                 value={state.colorEnd}
-                onChange={(e) => onChange({ ...state, colorEnd: e.target.value })}
-                className="h-6 w-6 rounded-full cursor-pointer border-0 bg-transparent p-0"
+                onChange={(val) => onChange({ ...state, colorEnd: val })}
+                ariaLabel="Text gradient end color"
               />
               <span className="font-mono text-[10px] text-zinc-800 dark:text-zinc-300 font-semibold">{state.colorEnd}</span>
             </div>

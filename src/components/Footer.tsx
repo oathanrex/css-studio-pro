@@ -56,13 +56,13 @@ export function Footer() {
               </a>
 
               <a
-                href="https://github.com/oathanrex"
+                href="https://oathanrex.github.io/projects.html"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 rounded-full border border-zinc-300 dark:border-white/10 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shadow-xs"
               >
-                <Github className="h-3 w-3 text-zinc-500" />
-                <span>GitHub Profile</span>
+                <Code2 className="h-3 w-3 text-zinc-500" />
+                <span>All Tools</span>
               </a>
 
               <a

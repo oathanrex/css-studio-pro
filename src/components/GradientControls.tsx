@@ -1,6 +1,7 @@
 import { Plus, RotateCw, Shuffle, Sparkles, Trash2 } from 'lucide-react';
 import React from 'react';
 import type { ColorSpace, GradientState, GradientType, RadialPosition, RadialShape } from '../types';
+import { CircularColorPicker } from './CircularColorPicker';
 
 interface GradientControlsProps {
   state: GradientState;
@@ -255,12 +256,12 @@ export function GradientControls({ state, onChange, onRandomize }: GradientContr
               <span className="font-mono text-[10px] font-bold text-zinc-500 w-4">#{idx + 1}</span>
 
               {/* Color Picker Chip */}
-              <div className="relative flex items-center gap-1.5">
-                <input
-                  type="color"
+              <div className="relative flex items-center gap-2">
+                <CircularColorPicker
+                  size="sm"
                   value={stop.color}
-                  onChange={(e) => handleStopChange(stop.id, e.target.value, stop.position)}
-                  className="h-7 w-7 rounded-full cursor-pointer border-0 bg-transparent p-0"
+                  onChange={(val) => handleStopChange(stop.id, val, stop.position)}
+                  ariaLabel={`Gradient stop ${idx + 1} color`}
                 />
                 <input
                   type="text"

@@ -15,6 +15,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
+import { CircularColorPicker } from './CircularColorPicker';
 import {
   auditContrast,
   autoFixContrast,
@@ -159,18 +160,12 @@ export function AccessibilityStudio({ currentPalette, inspectedPalette }: Access
 
               {/* Pill Input Container */}
               <div className="flex items-center gap-3 rounded-2xl border border-zinc-300 dark:border-white/10 bg-white dark:bg-zinc-900/80 px-3.5 py-2.5 shadow-xs transition-all focus-within:border-zinc-500 focus-within:ring-2 focus-within:ring-zinc-400/20">
-                <label className="relative h-7 w-7 flex-shrink-0 cursor-pointer rounded-full border border-black/15 shadow-xs overflow-hidden">
-                  <span
-                    className="absolute inset-0 rounded-full"
-                    style={{ backgroundColor: fgColor }}
-                  />
-                  <input
-                    type="color"
-                    value={fgColor}
-                    onChange={(e) => setFgColor(e.target.value.toUpperCase())}
-                    className="opacity-0 absolute inset-0 cursor-pointer h-full w-full"
-                  />
-                </label>
+                <CircularColorPicker
+                  size="sm"
+                  value={fgColor}
+                  onChange={(val) => setFgColor(val.toUpperCase())}
+                  ariaLabel="Foreground color picker"
+                />
                 <input
                   type="text"
                   value={fgColor}
@@ -230,18 +225,12 @@ export function AccessibilityStudio({ currentPalette, inspectedPalette }: Access
 
               {/* Pill Input Container */}
               <div className="flex items-center gap-3 rounded-2xl border border-zinc-300 dark:border-white/10 bg-white dark:bg-zinc-900/80 px-3.5 py-2.5 shadow-xs transition-all focus-within:border-zinc-500 focus-within:ring-2 focus-within:ring-zinc-400/20">
-                <label className="relative h-7 w-7 flex-shrink-0 cursor-pointer rounded-full border border-black/15 shadow-xs overflow-hidden">
-                  <span
-                    className="absolute inset-0 rounded-full"
-                    style={{ backgroundColor: bgColor }}
-                  />
-                  <input
-                    type="color"
-                    value={bgColor}
-                    onChange={(e) => setBgColor(e.target.value.toUpperCase())}
-                    className="opacity-0 absolute inset-0 cursor-pointer h-full w-full"
-                  />
-                </label>
+                <CircularColorPicker
+                  size="sm"
+                  value={bgColor}
+                  onChange={(val) => setBgColor(val.toUpperCase())}
+                  ariaLabel="Background color picker"
+                />
                 <input
                   type="text"
                   value={bgColor}

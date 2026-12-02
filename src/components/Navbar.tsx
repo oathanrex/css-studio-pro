@@ -2,7 +2,7 @@ import {
   BookOpen,
   Check,
   Copy,
-  Github,
+  ExternalLink,
   Moon,
   Sparkles,
   Sun,
@@ -125,16 +125,16 @@ export function Navbar({
               )}
             </button>
 
-            {/* GitHub Profile Icon Link */}
+            {/* All Tools Directory Icon Link */}
             <a
-              href="https://github.com/oathanrex"
+              href="https://oathanrex.github.io/projects.html"
               target="_blank"
               rel="noreferrer"
               className="flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200/90 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-xs"
-              title="Oathan Rex GitHub Profile"
-              aria-label="GitHub Profile"
+              title="All Oathan Rex Web Tools"
+              aria-label="All Web Tools"
             >
-              <Github className="h-4 w-4" />
+              <ExternalLink className="h-4 w-4" />
             </a>
 
             {/* Global Primary Action: Copy CSS (Desktop) */}

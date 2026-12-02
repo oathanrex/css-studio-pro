@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ButtonState } from '../types';
+import { CircularColorPicker } from './CircularColorPicker';
 
 interface ButtonControlsProps {
   state: ButtonState;
@@ -39,11 +40,11 @@ export function ButtonControls({ state, onChange }: ButtonControlsProps) {
               Start Color
             </span>
             <div className="mt-1.5 flex items-center gap-2">
-              <input
-                type="color"
+              <CircularColorPicker
+                size="sm"
                 value={state.colorStart}
-                onChange={(e) => onChange({ ...state, colorStart: e.target.value })}
-                className="h-7 w-7 rounded-full cursor-pointer border-0 bg-transparent p-0"
+                onChange={(val) => onChange({ ...state, colorStart: val })}
+                ariaLabel="Button start color"
               />
               <span className="font-mono text-zinc-800 dark:text-zinc-300 text-xs font-semibold">{state.colorStart}</span>
             </div>
@@ -54,11 +55,11 @@ export function ButtonControls({ state, onChange }: ButtonControlsProps) {
               End Color
             </span>
             <div className="mt-1.5 flex items-center gap-2">
-              <input
-                type="color"
+              <CircularColorPicker
+                size="sm"
                 value={state.colorEnd}
-                onChange={(e) => onChange({ ...state, colorEnd: e.target.value })}
-                className="h-7 w-7 rounded-full cursor-pointer border-0 bg-transparent p-0"
+                onChange={(val) => onChange({ ...state, colorEnd: val })}
+                ariaLabel="Button end color"
               />
               <span className="font-mono text-zinc-800 dark:text-zinc-300 text-xs font-semibold">{state.colorEnd}</span>
             </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import type { NeumorphismState } from '../types';
+import { CircularColorPicker } from './CircularColorPicker';
 
 interface NeumorphismControlsProps {
   state: NeumorphismState;
@@ -79,12 +80,12 @@ export function NeumorphismControls({ state, onChange }: NeumorphismControlsProp
           <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
             Base Canvas Surface Color
           </label>
-          <div className="flex items-center gap-2">
-            <input
-              type="color"
+          <div className="flex items-center gap-2.5">
+            <CircularColorPicker
+              size="sm"
               value={state.baseColor}
-              onChange={(e) => onChange({ ...state, baseColor: e.target.value })}
-              className="h-7 w-7 rounded-full cursor-pointer border-0 bg-transparent p-0"
+              onChange={(val) => onChange({ ...state, baseColor: val })}
+              ariaLabel="Base canvas surface color"
             />
             <span className="font-mono text-zinc-800 dark:text-zinc-300 text-xs font-semibold">{state.baseColor}</span>
           </div>
