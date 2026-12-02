@@ -1,18 +1,19 @@
-import {
-  BookOpen,
-  Code2,
-  Coffee,
-  ExternalLink,
-  Github,
-  Globe,
-  HelpCircle,
-  Palette,
-  Shield,
-  Sparkles,
-} from 'lucide-react';
+import { BookOpen, Code2, Coffee, ExternalLink, Globe, Palette, Shield, Sparkles } from 'lucide-react';
 import React from 'react';
+import { buildRelativeHref, TOOL_ROUTES } from '../routes';
 
-export function Footer() {
+interface FooterProps {
+  currentDepth?: 0 | 1 | 2;
+  onNavigateSlug?: (slug: string) => void;
+}
+
+export function Footer({ currentDepth = 0, onNavigateSlug }: FooterProps) {
+  const handleInternalClick = (e: React.MouseEvent, slug: string) => {
+    if (onNavigateSlug && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+      e.preventDefault();
+      onNavigateSlug(slug);
+    }
+  };
   return (
     <footer className="mt-20 border-t border-zinc-200 dark:border-white/[0.08] bg-slate-100/80 dark:bg-[#07080b] py-14 text-zinc-600 dark:text-zinc-400 text-xs transition-colors duration-200">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
@@ -78,47 +79,23 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Col 2: Workstation Modules */}
+          {/* Col 2: Workstation Modules (Real crawlable SEO route links) */}
           <div className="space-y-3">
             <h4 className="font-semibold text-xs text-zinc-900 dark:text-white uppercase tracking-wider font-mono">
               Workstation Tools
             </h4>
             <ul className="space-y-2 text-xs">
-              <li>
-                <a href="#root" className="hover:text-zinc-900 dark:hover:text-white transition-colors">
-                  OKLCH Linear &amp; Radial Gradients
-                </a>
-              </li>
-              <li>
-                <a href="#root" className="hover:text-zinc-900 dark:hover:text-white transition-colors">
-                  Color Wheel Studio (10 Harmonies)
-                </a>
-              </li>
-              <li>
-                <a href="#root" className="hover:text-zinc-900 dark:hover:text-white transition-colors">
-                  Canvas Image Palette Extractor
-                </a>
-              </li>
-              <li>
-                <a href="#root" className="hover:text-zinc-900 dark:hover:text-white transition-colors">
-                  Sub-Pixel Glassmorphism Optics
-                </a>
-              </li>
-              <li>
-                <a href="#root" className="hover:text-zinc-900 dark:hover:text-white transition-colors">
-                  Tactile Neumorphic Physics
-                </a>
-              </li>
-              <li>
-                <a href="#root" className="hover:text-zinc-900 dark:hover:text-white transition-colors">
-                  Multi-Layer Elevation Shadows
-                </a>
-              </li>
-              <li>
-                <a href="#root" className="hover:text-zinc-900 dark:hover:text-white transition-colors">
-                  WCAG 2.1 AA/AAA Contrast Checker
-                </a>
-              </li>
+              {TOOL_ROUTES.map((route) => (
+                <li key={route.mode}>
+                  <a
+                    href={buildRelativeHref(route.slug, currentDepth)}
+                    onClick={(e) => handleInternalClick(e, route.slug)}
+                    className="hover:text-zinc-900 dark:hover:text-white transition-colors"
+                  >
+                    {route.navLabel}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -189,12 +166,12 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="https://github.com/oathanrex/css-studio-pro"
+                  href="https://oathanrex.github.io/projects.html"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-zinc-900 dark:hover:text-white transition-colors inline-flex items-center gap-1"
                 >
-                  <span>Open Source MIT Repository</span>
+                  <span>All Oathan Rex Utilities</span>
                   <ExternalLink className="h-2.5 w-2.5 text-zinc-400" />
                 </a>
               </li>

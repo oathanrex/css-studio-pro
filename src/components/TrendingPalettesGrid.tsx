@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TRENDING_PALETTES } from '../engine/trendingPalettes';
+import { buildRelativeHref, slugifyPresetName } from '../routes';
 import type { ColorStop, GradientState, PalettePreset } from '../types';
 
 interface TrendingPalettesGridProps {
@@ -25,6 +26,7 @@ interface TrendingPalettesGridProps {
   onInspectContrast?: (hexColors: string[]) => void;
   onOpenProModal?: () => void;
   currentGradient?: GradientState;
+  currentDepth?: 0 | 1 | 2;
 }
 
 const CATEGORIES: { id: string; label: string }[] = [
@@ -128,6 +130,7 @@ export function TrendingPalettesGrid({
   onInspectContrast,
   onOpenProModal,
   currentGradient,
+  currentDepth = 0,
 }: TrendingPalettesGridProps) {
   const [activeTab, setActiveTab] = useState<'presets' | 'saved'>('presets');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -432,7 +435,19 @@ export function TrendingPalettesGrid({
                 <div className="flex items-center justify-between">
                   <div>
                     <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-black dark:group-hover:text-white transition-colors">
-                      {p.name}
+                      <a
+                        href={buildRelativeHref(`gradients/${slugifyPresetName(p)}`, currentDepth)}
+                        onClick={(e) => {
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            onSelectPalette(p);
+                          }
+                        }}
+                        className="hover:underline underline-offset-2"
+                      >
+                        {p.name}
+                      </a>
                     </h4>
                     <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">
                       {p.category} · {p.stops.length} Stops · {p.angle}°

@@ -4,10 +4,17 @@ import App from './App';
 import { ThemeProvider } from './context/ThemeContext';
 import './index.css';
 
-ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+const rootEl = document.getElementById('root') as HTMLElement;
+const appTree = (
   <React.StrictMode>
     <ThemeProvider>
       <App />
     </ThemeProvider>
   </React.StrictMode>
 );
+
+if (rootEl && rootEl.hasChildNodes()) {
+  ReactDOM.hydrateRoot(rootEl, appTree);
+} else if (rootEl) {
+  ReactDOM.createRoot(rootEl).render(appTree);
+}

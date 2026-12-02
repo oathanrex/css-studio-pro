@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AccessibilityStudio } from './components/AccessibilityStudio';
 import { ButtonControls } from './components/ButtonControls';
 import { CodeExportPanel } from './components/CodeExportPanel';
@@ -19,6 +19,13 @@ import { TrendingPalettesGrid } from './components/TrendingPalettesGrid';
 import { buildCodeSnippets } from './engine/codeExportEngine';
 import { buildGradientCss, generateRandomGradient } from './engine/gradientEngine';
 import { exportGradientToPng } from './engine/pngExporter';
+import {
+  buildRelativeHref,
+  canonicalUrlForSlug,
+  parseRoutePath,
+  TOOL_ROUTE_BY_MODE,
+  slugifyPresetName,
+} from './routes';
 import type {
   ButtonState,
   GlassmorphismState,
@@ -30,15 +37,42 @@ import type {
   ToolMode,
 } from './types';
 
-export default function App() {
-  const [activeMode, setActiveMode] = useState<ToolMode>('gradient');
+interface AppProps {
+  initialPath?: string;
+}
+
+export default function App({ initialPath }: AppProps = {}) {
+  const initialRoute = useMemo(() => {
+    const path = initialPath ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
+    return parseRoutePath(path);
+  }, [initialPath]);
+
+  const [activeMode, setActiveMode] = useState<ToolMode>(initialRoute.mode);
+  const [currentRoutePath, setCurrentRoutePath] = useState<string>(
+    initialPath ?? (typeof window !== 'undefined' ? window.location.pathname : '/')
+  );
   const [copied, setCopied] = useState(false);
   const [isProModalOpen, setIsProModalOpen] = useState(false);
   const [inspectedPalette, setInspectedPalette] = useState<string[] | null>(null);
 
-  // Top 1% Architectural Signature Gradient (Liquid Titanium & Obsidian) — also supports ?palette= or ?c1=&c2= deep links
+  const activeRouteInfo = useMemo(() => parseRoutePath(currentRoutePath), [currentRoutePath]);
+
+  // Top 1% Architectural Signature Gradient (Liquid Titanium & Obsidian) — also supports ?palette= or ?c1=&c2= deep links & /gradients/<slug>/
   const [gradient, setGradient] = useState<GradientState>(() => {
-    const params = new URLSearchParams(window.location.search);
+    if (initialRoute.presetMeta) {
+      const pr = initialRoute.presetMeta.preset;
+      return {
+        type: 'linear',
+        angle: pr.angle,
+        radialShape: 'circle',
+        radialPosition: 'center',
+        colorSpace: 'oklch',
+        stops: pr.stops,
+      };
+    }
+
+    const params =
+      typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
     const paletteParam = params.get('palette');
     const c1 = params.get('c1');
     const c2 = params.get('c2');
@@ -157,6 +191,54 @@ export default function App() {
     exportGradientToPng(gradient, 3840, 2160);
   };
 
+  const syncBrowserRoute = (slug: string, nextMode?: ToolMode) => {
+    if (typeof window === 'undefined') return;
+    const relUrl = buildRelativeHref(slug, activeRouteInfo.depth);
+    try {
+      window.history.pushState(null, '', relUrl);
+    } catch {
+      // Ignore if sandboxed history
+    }
+    const newPath = window.location.pathname;
+    setCurrentRoutePath(newPath);
+    if (nextMode) setActiveMode(nextMode);
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPopState = () => {
+      const next = parseRoutePath(window.location.pathname);
+      setCurrentRoutePath(window.location.pathname);
+      setActiveMode(next.mode);
+      if (next.presetMeta) {
+        const pr = next.presetMeta.preset;
+        setGradient((prev) => ({
+          ...prev,
+          type: 'linear',
+          angle: pr.angle,
+          stops: pr.stops,
+        }));
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.title = activeRouteInfo.meta.title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute('content', activeRouteInfo.meta.description);
+    const canonEl = document.querySelector('link[rel="canonical"]');
+    if (canonEl) canonEl.setAttribute('href', canonicalUrlForSlug(activeRouteInfo.slug));
+  }, [activeRouteInfo]);
+
+  const handleSelectMode = (mode: ToolMode) => {
+    setActiveMode(mode);
+    const targetSlug = TOOL_ROUTE_BY_MODE[mode]?.slug ?? '';
+    syncBrowserRoute(targetSlug, mode);
+  };
+
   const handleSelectPalette = (preset: PalettePreset) => {
     setGradient({
       type: 'linear',
@@ -167,7 +249,8 @@ export default function App() {
       stops: preset.stops,
     });
     setActiveMode('gradient');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    syncBrowserRoute(`gradients/${slugifyPresetName(preset)}`, 'gradient');
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Bridge colors from Color Wheel or Image Extractor directly into the Gradient Studio
@@ -199,7 +282,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col overflow-x-clip bg-slate-50 dark:bg-[#08090d] text-zinc-900 dark:text-zinc-100 transition-colors duration-200">
       <Navbar
         activeMode={activeMode}
-        onSelectMode={setActiveMode}
+        onSelectMode={handleSelectMode}
         onRandomize={handleRandomize}
         onCopyCss={handleCopyCss}
         onDownloadPng={handleDownloadPng}
@@ -210,12 +293,38 @@ export default function App() {
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 p-4 sm:p-6 lg:p-8 pb-28 xl:pb-8">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200/80 dark:border-white/[0.06] pb-3">
           <h1 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-            CSS Color Wheel Harmonies, OKLCH Gradients &amp; WCAG Contrast Studio
+            {activeRouteInfo.meta.h1}
           </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            100% browser-native CSS workstation · Export CSS, Tailwind v4, SVG &amp; Flutter
+            {activeRouteInfo.meta.subhead}
           </p>
         </div>
+
+        {activeRouteInfo.presetMeta && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white/70 dark:bg-zinc-900/50 px-4 py-3 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-zinc-900 dark:text-white">
+                {activeRouteInfo.presetMeta.preset.name}
+              </span>
+              <span className="text-zinc-400">·</span>
+              <span className="font-mono text-zinc-600 dark:text-zinc-300">
+                {activeRouteInfo.presetMeta.preset.stops.map((s) => s.color.toUpperCase()).join(' → ')}
+              </span>
+            </div>
+            <a
+              href={buildRelativeHref('gradient-presets', activeRouteInfo.depth)}
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSelectMode('palettes');
+                }
+              }}
+              className="font-semibold text-sky-600 dark:text-sky-400 hover:underline"
+            >
+              Browse All 18 Presets →
+            </a>
+          </div>
+        )}
         {/* Full-Width Flagship Suite Views */}
         {activeMode === 'color-wheel' && (
           <ColorWheelStudio onApplyToGradient={handleApplyColorsToGradient} />
@@ -301,6 +410,7 @@ export default function App() {
                   onInspectContrast={handleInspectContrast}
                   onOpenProModal={() => setIsProModalOpen(true)}
                   currentGradient={gradient}
+                  currentDepth={activeRouteInfo.depth}
                 />
               )}
             </div>
@@ -314,6 +424,7 @@ export default function App() {
             onInspectContrast={handleInspectContrast}
             onOpenProModal={() => setIsProModalOpen(true)}
             currentGradient={gradient}
+            currentDepth={activeRouteInfo.depth}
           />
         )}
 
@@ -324,7 +435,15 @@ export default function App() {
         <FaqSection />
       </main>
 
-      <Footer />
+      <Footer
+        currentDepth={activeRouteInfo.depth}
+        onNavigateSlug={(slug) => {
+          const parsed = parseRoutePath(slug ? `/${slug}/` : '/');
+          setActiveMode(parsed.mode);
+          syncBrowserRoute(slug, parsed.mode);
+          if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
 
       {/* 500+ Executive Tokens Pro Modal */}
       <ProBundleModal
